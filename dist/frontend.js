@@ -1,5 +1,5 @@
 /**
- * Party Wardrobe Manager (PWM) v1.5.3 — Lumiverse Spindle Frontend (plain JS, no build step)
+ * Party Wardrobe Manager (PWM) v1.5.4 — Lumiverse Spindle Frontend (plain JS, no build step)
  * Drawer tab UI + input bar launcher + composer integration.
  */
 

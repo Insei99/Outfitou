@@ -1,11 +1,11 @@
 {
   "name": "party-wardrobe-manager-lumiverse",
-  "version": "1.5.3",
+  "version": "1.5.4",
   "private": true,
   "type": "module",
   "description": "Party Wardrobe Manager ported from SillyTavern to the Lumiverse Spindle extension framework",
   "scripts": {
     "build": "node tools/build.mjs",
-    "test": "node test/run.mjs && node test/run-backend.mjs"
+    "test": "node test/run.mjs && node test/run-backend.mjs && node test/run-operator.mjs"
   }
 }

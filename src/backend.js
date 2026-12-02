@@ -1,5 +1,5 @@
 /**
- * Party Wardrobe Manager (PWM) v1.5.3 — Lumiverse Spindle Backend (plain JS, no build step)
+ * Party Wardrobe Manager (PWM) v1.5.4 — Lumiverse Spindle Backend (plain JS, no build step)
  * Responsibilities:
  *  - Persistent per-user state (wardrobes, imported shelves, language, injection toggle)
  *  - Depth-2 "Party Attire Sheet" prompt interceptor
@@ -38,19 +38,21 @@ function normalizeState(raw) {
 
 async function readUserState(userId) {
   try {
-    const raw = await spindle.userStorage.getJson(STATE_FILE, {
-      fallback: DEFAULT_STATE,
-      userId,
-    })
+    // Hosted/multi-user sessions provide userId. Local/operator-scoped sessions
+    // intentionally do not, so their state must use extension storage instead.
+    const raw = userId
+      ? await spindle.userStorage.getJson(STATE_FILE, { fallback: DEFAULT_STATE, userId })
+      : await spindle.storage.getJson(STATE_FILE, { fallback: DEFAULT_STATE })
     return normalizeState(raw)
   } catch (err) {
-    spindle.log.warn(`[PWM] Failed reading user state: ${(err && err.message) || err}`)
+    spindle.log.warn(`[PWM] Failed reading state: ${(err && err.message) || err}`)
     return { ...DEFAULT_STATE, customPartyCharacters: [], wardrobes: {}, importedBooks: {} }
   }
 }
 
 async function writeUserState(next, userId) {
-  await spindle.userStorage.setJson(STATE_FILE, next, { indent: 2, userId })
+  if (userId) await spindle.userStorage.setJson(STATE_FILE, next, { indent: 2, userId })
+  else await spindle.storage.setJson(STATE_FILE, next, { indent: 2 })
 }
 
 function itemDetails(name, state) {
@@ -390,10 +392,14 @@ function sendReply(payload, userId, frontendSessionId) {
     spindle.host.capabilities &&
     spindle.host.capabilities['frontend-session-routing-v1'] >= 1
 
-  if (frontendSessionId && supportsRouting) {
+  if (userId && frontendSessionId && supportsRouting) {
     spindle.sendToFrontend(payload, userId, { frontendSessionId })
-  } else {
+  } else if (userId) {
     spindle.sendToFrontend(payload, userId)
+  } else {
+    // Operator-scoped Lumiverse builds route to the sole frontend session and
+    // reject a userId argument rather than accepting undefined.
+    spindle.sendToFrontend(payload)
   }
 }
 
@@ -553,4 +559,4 @@ spindle.permissions.onDenied(({ permission, operation }) => {
   spindle.log.warn(`[PWM] Permission "${permission}" denied for ${operation}`)
 })
 
-spindle.log.info('[Party Wardrobe Manager] v1.5.3 backend ready.')
+spindle.log.info('[Party Wardrobe Manager] v1.5.4 backend ready.')

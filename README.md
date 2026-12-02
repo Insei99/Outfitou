@@ -72,3 +72,7 @@ The build and tests require Node.js but no third-party packages.
 ## Conversion notes
 
 SillyTavern-only APIs were replaced with their Spindle equivalents: extension storage uses per-user JSON storage, prompt injection uses an interceptor, quiet generation uses `spindle.generate.quiet()`, World Books use the Spindle World Book API, and chat-input actions use the composer API. The original modal is presented as a native Lumiverse drawer tab with native detail and confirmation dialogs.
+
+## v1.5.4 compatibility fix
+
+Operator-scoped Lumiverse sessions do not supply a frontend `userId`. This release uses extension storage and direct frontend routing in that mode, while retaining per-user storage and routing for hosted multi-user sessions. Automated tests cover both modes.
